@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Onboarding Chile · Bienvenida Nuevos Bukers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Urbanist:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --buk-blue: #0059FF;
+      --dark-blue: #04047F;
+      --light-blue: #71D6FF;
+      --off-white: #FDF2E7;
+      --purple: #BB51B7;
+      --orange: #F78C68;
+      --beige: #F3B7A3;
+      --ink: #0A0E29;
+      --slate: #4A5268;
+      --border: rgba(4, 4, 127, .10);
+      --card-bg: #FFFFFF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; width: 100%; }
+    body {
+      font-family: 'Nunito Sans', system-ui, -apple-system, sans-serif;
+      background: var(--dark-blue);
+      color: var(--ink);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    h1, h2, h3, .kicker, .anum, .pnum span, .stat, .pillar-title, .relcenter b, .badge, .pill, .relnode {
+      font-family: 'Urbanist', system-ui, sans-serif;
+    }
+    ::selection { background: var(--light-blue); color: var(--dark-blue); }
+    .deck { position: fixed; inset: 0; overflow: hidden; }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 5vh 5vw 9vh;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(14px);
+      transition: opacity .45s ease, transform .45s ease, visibility 0s .45s;
+      background: var(--off-white);
+      overflow: hidden;
+    }
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity .45s ease, transform .45s ease;
+      z-index: 2;
+    }
+    .slide.dark { background: var(--buk-blue); color: #fff; }
+    .slide.night { background: var(--dark-blue); color: #fff; }
+
+    .rv { opacity: 0; transform: translateY(14px); }
+    .active .rv { animation: up .5s ease forwards; }
+    .active .rv:nth-child(1) { animation-delay: .05s; }
+    .active .rv:nth-child(2) { animation-delay: .12s; }
+    .active .rv:nth-child(3) { animation-delay: .19s; }
+    .active .rv:nth-child(4) { animation-delay: .26s; }
+    .active .rv:nth-child(5) { animation-delay: .33s; }
+    @keyframes up { to { opacity: 1; transform: none; } }
+
+    /* Rombos redondeados decorativos Buk Stack */
+    .deco { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .rhombus {
+      position: absolute;
+      width: 9vw;
+      height: 9vw;
+      border-radius: 22px;
+      transform: rotate(45deg) skew(-12deg, -12deg);
+    }
+    .rhombus.r1 { right: 2vw; top: 2vh; background: rgba(0, 89, 255, .08); border: 1px solid rgba(0, 89, 255, .14); }
+    .rhombus.r2 { right: 7.5vw; top: 11vh; background: rgba(113, 214, 255, .22); backdrop-filter: blur(6px); }
+    .rhombus.r3 { right: 13vw; top: 20vh; background: rgba(0, 89, 255, .05); border: 1px solid rgba(0, 89, 255, .10); }
+
+    .dark .rhombus.r1 { background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22); }
+    .dark .rhombus.r2 { background: rgba(113, 214, 255, .28); border: 1px solid rgba(255, 255, 255, .25); }
+    .dark .rhombus.r3 { background: rgba(4, 4, 127, .35); border: 1px solid rgba(113, 214, 255, .2); }
+
+    .night .rhombus.r1 { background: rgba(0, 89, 255, .45); border: 1px solid rgba(113, 214, 255, .25); }
+    .night .rhombus.r2 { background: rgba(113, 214, 255, .22); border: 1px solid rgba(255, 255, 255, .2); }
+    .night .rhombus.r3 { background: rgba(187, 81, 183, .25); border: 1px solid rgba(255, 255, 255, .15); }
+
+    .slide > *:not(.deco):not(.foot) { position: relative; z-index: 1; }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: clamp(12px, 1.1vw, 15px);
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--buk-blue);
+      margin-bottom: .8vh;
+    }
+    .dark .kicker, .night .kicker { color: var(--light-blue); }
+    .kicker .dot { width: 8px; height: 8px; border-radius: 3px; transform: rotate(45deg); background: currentColor; }
+
+    h1 { font-size: clamp(36px, 5.4vw, 72px); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; }
+    h2 { font-size: clamp(26px, 3.1vw, 44px); font-weight: 800; letter-spacing: -.025em; line-height: 1.1; }
+    .rule { width: 76px; height: 5px; border-radius: 99px; background: linear-gradient(90deg, var(--buk-blue), var(--light-blue)); margin: 1.1vh 0 1.8vh; }
+    .sub { font-size: clamp(13.5px, 1.4vw, 18.5px); color: var(--slate); font-weight: 400; line-height: 1.55; }
+    .dark .sub, .night .sub { color: rgba(253, 242, 231, .88); }
+    .grow { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+    .pill {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: clamp(11px, 1.05vw, 13.5px);
+      font-weight: 700;
+    }
+
+    /* Footer y controles de navegación */
+    .foot {
+      position: absolute;
+      left: 5vw;
+      right: 5vw;
+      bottom: 2.6vh;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: clamp(10.5px, .95vw, 12.5px);
+      color: var(--slate);
+      z-index: 3;
+      padding-left: 60px; /* Evita choque con el contador */
+    }
+    .dark .foot, .night .foot { color: rgba(253, 242, 231, .8); }
+    .foot img { height: clamp(16px, 2.1vh, 22px); width: auto; display: block; }
+
+    .nav {
+      position: fixed;
+      bottom: 2.2vh;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 50;
+      flex-wrap: wrap;
+      max-width: 52vw;
+      justify-content: center;
+    }
+    .nav button {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(4, 4, 127, .22);
+      cursor: pointer;
+      transition: all .25s;
+      padding: 0;
+    }
+    .nav button:hover { background: var(--buk-blue); opacity: .7; }
+    .nav button.on { background: var(--buk-blue); width: 22px; }
+    .nav.is-dark button { background: rgba(255, 255, 255, .32); }
+    .nav.is-dark button.on { background: var(--light-blue); }
+
+    .arrows { position: fixed; right: 1.5vw; bottom: 1.8vh; display: flex; gap: 8px; z-index: 50; }
+    .arrows button {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: none;
+      background: var(--dark-blue);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(4, 4, 127, .25);
+    }
+    .arrows button:hover { background: var(--buk-blue); transform: translateY(-1px); }
+    .arrows button:active { transform: translateY(0); }
+    .counter {
+      position: fixed;
+      left: 1.5vw;
+      bottom: 2.4vh;
+      font-size: 11.5px;
+      font-weight: 700;
+      z-index: 50;
+      letter-spacing: .1em;
+      font-family: 'Urbanist', sans-serif;
+      transition: color .3s ease;
+    }
+
+    /* Diapositiva 2: Agenda */
+    .agenda { display: flex; flex-direction: column; gap: 1.15vh; max-width: 48vw; }
+    .aitem {
+      display: flex;
+      align-items: center;
+      gap: 1.2vw;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.55vh 1.4vw;
+      box-shadow: 0 12px 28px -20px rgba(4, 4, 127, .25);
+      border-left: 5px solid var(--buk-blue);
+      transition: transform .2s ease;
+    }
+    .aitem:hover { transform: translateX(4px); }
+    .aitem:nth-child(even) { border-left-color: var(--light-blue); }
+    .anum {
+      width: 2.6vw;
+      height: 2.6vw;
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 11px;
+      background: var(--buk-blue);
+      color: #fff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(14px, 1.35vw, 18px);
+      flex-shrink: 0;
+    }
+    .aitem span { font-size: clamp(14.5px, 1.5vw, 19.5px); font-weight: 700; color: var(--ink); }
+
+    /* Diapositiva 3: Misión / Pull-quote */
+    .pq {
+      position: relative;
+      max-width: 62vw;
+      background: #fff;
+      border-radius: 22px;
+      padding: 3vh 2.5vw 2.6vh;
+      box-shadow: 0 20px 44px -22px rgba(4, 4, 127, .25);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--buk-blue);
+    }
+    .pq .qmark { position: absolute; top: -1.6vh; left: 1.6vw; font-size: 5.5vw; color: var(--light-blue); font-weight: 800; line-height: 1; font-family: Georgia, serif; }
+    .pq p { font-size: clamp(18px, 2.05vw, 27px); font-weight: 700; color: var(--ink); line-height: 1.4; letter-spacing: -.01em; font-family: 'Urbanist', sans-serif; }
+    .pq p b { color: var(--buk-blue); }
+    .pq .who { margin-top: 1.4vh; font-size: clamp(11.5px, 1.1vw, 14px); color: var(--slate); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-family: 'Urbanist', sans-serif; }
+
+    /* Diapositiva 4: Organigrama */
+    .orgfit { flex: 1; min-height: 0; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; }
+    .board {
+      background: rgba(255, 255, 255, .72);
+      border: 1px solid rgba(0, 89, 255, .14);
+      border-radius: 24px;
+      padding: 2.1vh 1.8vw;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.6vw;
+      width: 100%;
+      flex: none;
+      transform-origin: top center;
+      box-shadow: 0 18px 40px -24px rgba(4, 4, 127, .22);
+    }
+    .head-col { display: flex; align-items: center; justify-content: center; border-right: 2px solid rgba(0, 89, 255, .14); padding-right: 1.6vw; }
+    .head-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 2vh 1.3vw;
+      text-align: center;
+      box-shadow: 0 14px 30px -16px rgba(4, 4, 127, .22);
+      border: 1.5px solid var(--buk-blue);
+      width: 11.5vw;
+      min-width: 164px;
+    }
+    .head-card .avph {
+      width: 4.7vw;
+      height: 4.7vw;
+      min-width: 66px;
+      min-height: 66px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin: 0 auto 1vh;
+      display: block;
+    }
+    .body-col { display: flex; flex-direction: column; gap: 1.1vh; min-height: 0; justify-content: center; }
+    .pillar { background: #fff; border-radius: 18px; padding: 1.45vh 1.45vw; border: 1px solid rgba(4, 4, 127, .07); }
+    .pillar-title {
+      color: var(--buk-blue);
+      font-weight: 800;
+      font-size: clamp(14px, 1.3vw, 17px);
+      margin-bottom: 1vh;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pillar-title::before { content: ''; width: 9px; height: 9px; border-radius: 3px; background: var(--light-blue); transform: rotate(45deg); }
+    .groups { display: flex; flex-wrap: wrap; gap: 1.35vw; }
+    .group-title { font-weight: 700; color: var(--dark-blue); font-size: clamp(12px, 1.05vw, 14px); margin-bottom: .75vh; font-family: 'Urbanist', sans-serif; }
+    .people { display: flex; flex-wrap: wrap; gap: .85vw; }
+    .card { width: 6vw; min-width: 76px; text-align: center; position: relative; }
+    .avatar-wrap { position: relative; width: 4.8vw; height: 4.8vw; min-width: 62px; min-height: 62px; margin: 0 auto .55vh; }
+    .avph2 { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+    .badges { position: absolute; top: -5px; left: -6px; display: flex; gap: 2px; z-index: 2; }
+    .badge {
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      background: var(--light-blue);
+      color: var(--dark-blue);
+      font-size: 9.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(4, 4, 127, .18);
+      border: 1.5px solid #fff;
+    }
+    .card.manager .badge { background: var(--buk-blue); color: #fff; }
+    .name { font-weight: 700; font-size: clamp(10.5px, .92vw, 12.5px); color: var(--ink); line-height: 1.22; }
+    .role { font-size: clamp(9px, .8vw, 10.5px); color: var(--slate); line-height: 1.28; margin-top: 2px; }
+    .card.vacante .avph2 { background: var(--off-white); border: 2px dashed var(--slate); display: flex; align-items: center; justify-content: center; font-size: 1.3vw; color: var(--slate); }
+    .card.vacante .name, .card.vacante .role { color: var(--slate); font-style: italic; }
+    .segment { display: flex; align-items: center; gap: 1.1vw; background: var(--off-white); border-radius: 14px; padding: 1.05vh 1.2vw; flex: 1; min-width: 0; }
+    .seg-head {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 6.6vw;
+      min-width: 82px;
+      border-right: 1.5px dashed rgba(4, 4, 127, .2);
+      padding-right: 1vw;
+      margin-right: .1vw;
+    }
+    .seg-head .avatar-wrap { width: 5.2vw; height: 5.2vw; min-width: 66px; min-height: 66px; }
+    .seg-body { display: flex; gap: 1.35vw; flex: 1; flex-wrap: wrap; row-gap: 1.3vh; }
+
+    /* Diapositiva 5: Proceso */
+    .proc { display: flex; align-items: flex-start; justify-content: space-between; flex: 1; gap: 0; padding: 1.5vh 1vw 0; position: relative; }
+    .pline { position: absolute; left: 9%; right: 9%; top: 4.3vw; height: 3px; background: linear-gradient(90deg, var(--buk-blue), var(--light-blue), var(--dark-blue)); opacity: .4; z-index: 0; }
+    .pstep { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.4vh; position: relative; z-index: 1; }
+    .pnum {
+      width: 7.6vw;
+      height: 7.6vw;
+      min-width: 90px;
+      min-height: 90px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, var(--buk-blue), var(--dark-blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 32px -12px rgba(0, 89, 255, .45);
+      position: relative;
+    }
+    .pnum::after { content: ''; position: absolute; inset: -6px; border-radius: 30px; border: 1.5px solid var(--light-blue); opacity: .75; }
+    .pnum span { color: #fff; font-weight: 800; font-size: clamp(22px, 2.6vw, 34px); letter-spacing: -.02em; }
+    .pstep b { font-size: clamp(15px, 1.55vw, 21px); color: var(--dark-blue); font-family: 'Urbanist', sans-serif; }
+    .pstep p { font-size: clamp(12px, 1.2vw, 15px); color: var(--slate); max-width: 14vw; line-height: 1.4; }
+
+    /* Diapositiva 6: OKR */
+    .okrbox {
+      position: relative;
+      background: #fff;
+      border-radius: 20px;
+      padding: 2.6vh 2.3vw 2.3vh 2.7vw;
+      max-width: 62vw;
+      box-shadow: 0 16px 36px -20px rgba(4, 4, 127, .25);
+      border-left: 6px solid var(--buk-blue);
+    }
+    .okrbox .qm { position: absolute; top: 1vh; left: .9vw; font-size: 3.2vw; color: var(--light-blue); font-weight: 800; font-family: Georgia, serif; line-height: 1; }
+    .okrbox p { font-size: clamp(14.5px, 1.5vw, 19.5px); line-height: 1.55; color: var(--ink); font-weight: 600; position: relative; }
+    .okr2 { display: flex; gap: 1.4vw; margin-top: 2.2vh; }
+    .okrc {
+      flex: 1;
+      background: #fff;
+      border-radius: 18px;
+      border-top: 5px solid var(--buk-blue);
+      padding: 2.1vh 1.5vw;
+      box-shadow: 0 14px 30px -20px rgba(4, 4, 127, .28);
+      display: flex;
+      gap: 1vw;
+      align-items: flex-start;
+    }
+    .okrc:nth-child(2) { border-top-color: var(--purple); }
+    .okrico {
+      width: 2.4vw;
+      height: 2.4vw;
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: 10px;
+      background: rgba(0, 89, 255, .10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--buk-blue);
+    }
+    .okrc:nth-child(2) .okrico { background: rgba(187, 81, 183, .12); color: var(--purple); }
+    .okrc b { font-size: clamp(14px, 1.4vw, 18px); color: var(--ink); display: block; line-height: 1.35; font-weight: 700; font-family: 'Urbanist', sans-serif; }
+
+    /* Diapositiva 7: Key Results */
+    .krgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.35vw; max-width: 80vw; }
+    .krc {
+      background: #fff;
+      border-radius: 20px;
+      padding: 2.2vh 1.5vw;
+      box-shadow: 0 16px 32px -20px rgba(4, 4, 127, .25);
+      border-top: 5px solid var(--c, var(--buk-blue));
+      display: flex;
+      flex-direction: column;
+      gap: .75vh;
+    }
+    .krc .kn {
+      align-self: flex-start;
+      background: var(--off-white);
+      color: var(--c, var(--buk-blue));
+      font-weight: 800;
+      font-size: 11px;
+      border-radius: 8px;
+      padding: 4px 10px;
+      letter-spacing: .04em;
+      font-family: 'Urbanist', sans-serif;
+    }
+    .krc .stat { font-size: clamp(26px, 3.1vw, 42px); font-weight: 800; color: var(--c, var(--buk-blue)); letter-spacing: -.025em; line-height: 1; margin-top: .3vh; }
+    .krc .stat small { font-size: .42em; font-weight: 700; color: var(--slate); }
+    .krc p { font-size: clamp(12px, 1.14vw, 14.5px); color: var(--slate); line-height: 1.4; margin-top: .2vh; }
+
+    /* Diapositiva 8: Áreas relacionadas */
+    .relarea { position: relative; flex: 1; max-width: 82vw; margin: 0 auto; width: 100%; }
+    .relsvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .relnode {
+      position: absolute;
+      background: #fff;
+      border: 1.5px solid rgba(0, 89, 255, .18);
+      border-radius: 14px;
+      padding: 1.1vh 1.35vw;
+      font-weight: 700;
+      font-size: clamp(12.5px, 1.28vw, 16px);
+      color: var(--ink);
+      box-shadow: 0 10px 22px -16px rgba(4, 4, 127, .28);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: 'Urbanist', sans-serif;
+      z-index: 2;
+    }
+    .relnode i { width: 8px; height: 8px; border-radius: 3px; transform: rotate(45deg); background: var(--buk-blue); flex-shrink: 0; }
+    .relcenter {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(155deg, var(--buk-blue), var(--dark-blue));
+      color: #fff;
+      border-radius: 24px;
+      padding: 3.5vh 2.1vw;
+      text-align: center;
+      width: 16vw;
+      min-width: 215px;
+      box-shadow: 0 24px 44px -18px rgba(4, 4, 127, .5);
+      border: 1.5px solid var(--light-blue);
+      z-index: 3;
+    }
+    .relcenter b { font-size: clamp(15.5px, 1.65vw, 21px); display: block; margin-bottom: .8vh; }
+    .relcenter span { font-size: clamp(11.5px, 1.1vw, 14px); color: rgba(253, 242, 231, .9); line-height: 1.4; }
+
+    /* Diapositiva 9: Muro de Clientes */
+    .imgfull { max-width: 100%; max-height: 100%; border-radius: 20px; box-shadow: 0 22px 50px -18px rgba(4, 4, 127, .3); border: 1px solid var(--border); background: #fff; }
+    .imgwrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  </style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: PORTADA -->
+  <section class="slide dark active" id="s1">
+    <div class="deco">
+      <div class="rhombus r1" style="width:18vw;height:18vw;right:4vw;top:-4vh"></div>
+      <div class="rhombus r2" style="width:15vw;height:15vw;right:16vw;top:18vh"></div>
+      <div class="rhombus r3" style="width:14vw;height:14vw;right:5vw;bottom:-4vh"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;z-index:2">
+      <img src="logos/buk_white_new.png" alt="buk" style="height:4.4vh">
+      <span class="pill" style="border:1.5px solid rgba(253,242,231,.45);background:rgba(4,4,127,.25);color:#fff;letter-spacing:.14em;text-transform:uppercase">Bienvenida nuevos Bukers</span>
+    </div>
+    <div class="grow" style="z-index:2;max-width:58vw">
+      <span class="kicker rv"><span class="dot"></span>Conoce al equipo</span>
+      <h1 class="rv">Customer <span style="color:var(--light-blue)">Onboarding</span> Chile</h1>
+      <p class="sub rv" style="margin-top:1.8vh;max-width:42vw;font-size:clamp(14px,1.5vw,19.5px)">Quiénes somos, qué hacemos y por qué le importa a toda la compañía.</p>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: AGENDA -->
+  <section class="slide" id="s2">
+    <div class="deco"><div class="rhombus r1"></div><div class="rhombus r2"></div><div class="rhombus r3"></div></div>
+    <span class="kicker rv"><span class="dot"></span>Antes de empezar</span>
+    <h2 class="rv">Lo que vamos a ver</h2>
+    <div class="rule"></div>
+    <div class="grow">
+      <div class="agenda rv">
+        <div class="aitem"><div class="anum">1</div><span>¿Qué hacemos? ¿Cuál es nuestra misión?</span></div>
+        <div class="aitem"><div class="anum">2</div><span>¿Cómo nos organizamos?</span></div>
+        <div class="aitem"><div class="anum">3</div><span>¿Cómo trabajamos?</span></div>
+        <div class="aitem"><div class="anum">4</div><span>Cómo impactamos en la estrategia de Buk</span></div>
+        <div class="aitem"><div class="anum">5</div><span>¿Con qué áreas nos relacionamos?</span></div>
+      </div>
+    </div>
+    <div class="foot">
+      <span>Customer Onboarding Chile · Actualizado por Vicente Illanes · 24-nov-2026</span>
+      <img src="logos/buk_positive.png" alt="buk">
+    </div>
+  </section>
+
+  <!-- SLIDE 3: MISIÓN -->
+  <section class="slide" id="s3">
+    <div class="deco"><div class="rhombus r1"></div><div class="rhombus r2"></div><div class="rhombus r3"></div></div>
+    <span class="kicker rv"><span class="dot"></span>1 · Quiénes somos</span>
+    <h2 class="rv">¿Qué hacemos? ¿Cuál es nuestra misión?</h2>
+    <div class="rule"></div>
+    <div class="grow" style="max-width:64vw;gap:2.6vh;display:flex;flex-direction:column;justify-content:center">
+      <p class="rv sub" style="font-size:clamp(14.5px,1.55vw,20px);color:var(--ink);font-weight:600;line-height:1.55">
+        Acompañamos al cliente en todas las etapas de la co-implementación, organizamos y gestionamos el proceso con los responsables, y movilizamos los equipos hasta alcanzar los objetivos deseados.
+      </p>
+      <div class="pq rv">
+        <div class="qmark">"</div>
+        <p>Somos el <b>primer contacto real</b> del cliente con Buk — de nosotros depende que se quede.</p>
+        <div class="who">Por qué le importa a toda la compañía</div>
+      </div>
+    </div>
+    <div class="foot">
+      <span>Customer Onboarding Chile · Actualizado por Vicente Illanes · 24-nov-2026</span>
+      <img src="logos/buk_positive.png" alt="buk">
+    </div>
+  </section>
+
+  <!-- SLIDE 4: ORGANIGRAMA -->
+  <section class="slide" id="s4">
+    <div class="deco"><div class="rhombus r1"></div><div class="rhombus r2"></div></div>
+    <span class="kicker rv"><span class="dot"></span>2 · El equipo</span>
+    <h2 class="rv">¿Cómo nos organizamos?</h2>
+    <div class="rule" style="margin-bottom:1.2vh"></div>
+    <div class="orgfit rv">
+      <div class="board" id="orgboard">
+        <div class="head-col">
+          <div class="head-card">
+            <img class="avph" src="fotos del equipo/keyla-pena.png" alt="Keyla Peña">
+            <div class="name" style="font-size:clamp(10.5px,1vw,13.5px)">Keyla Peña</div>
+            <div class="role" style="font-size:clamp(9px,.85vw,11px)">Head Customer Onboarding Chile</div>
+          </div>
+        </div>
+        <div class="body-col">
+          <div class="pillar">
+            <div class="pillar-title">Pilar Administración</div>
+            <div class="groups" style="flex-direction:column;gap:.8vh">
+              <div class="segment">
+                <div class="seg-head">
+                  <div class="card manager">
+                    <div class="avatar-wrap">
+                      <div class="badges"><div class="badge">S</div></div>
+                      <img class="avph2" src="fotos del equipo/luis-mora.png" alt="Luis Mora">
+                    </div>
+                    <div class="name">Luis Mora</div>
+                    <div class="role">Manager Admin · Segmento S</div>
+                  </div>
+                </div>
+                <div class="seg-body">
+                  <div class="group">
+                    <div class="group-title">Remuneraciones S</div>
+                    <div class="people">
+                      <div class="card">
+                        <div class="avatar-wrap">
+                          <div class="badges"><div class="badge">S</div></div>
+                          <img class="avph2" src="fotos del equipo/oriana-mujica.png" alt="Oriana Mujica">
+                        </div>
+                        <div class="name">Oriana Mujica</div>
+                        <div class="role">Lead Remu S</div>
+                      </div>
+                      <div class="card">
+                        <div class="avatar-wrap">
+                          <div class="badges"><div class="badge">S</div></div>
+                          <img class="avph2" src="fotos del equipo/tamara-quintana.png" alt="Tamara Quintana">
+                        </div>
+                        <div class="name">Tamara Quintana</div>
+                        <div class="role">Lead Remu S</div>
+                      </div>
+                      <div class="card">
+                        <div class="avatar-wrap">
+                          <div class="badges"><div class="badge">S</div></div>
+                          <img class="avph2" src="fotos del equipo/sebastian-lisboa.png" alt="Sebastián Lisboa">
+                        </div>
+                        <div class="name">Sebastián Lisboa</div>
+                        <div class="role">Lead Remu S</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="group">
+                    <div class="group-title">Asistencia S</div>
+                    <div class="people">
+                      <div class="card">
+                        <div class="avatar-wrap">
+                          <div class="badges"><div class="badge">S</div></div>
+                          <img class="avph2" src="fotos del equipo/rusmeli-angel.png" alt="Rusmeli Ángel">
+                        </div>
+                        <div class="name">Rusmeli Ángel</div>
+                        <div class="role">Lead Asist. S</div>
+                      </div>
+                      <div class="card">
+                        <div class="avatar-wrap">
+                          <div class="badges"><div class="badge">S</div></div>
+                          <img class="avph2" src="fotos del equipo/nataly-pizarro.png" alt="Nataly Pizarro">
+                        </div>
+                        <div class="name">Nataly Pizarro</div>
+                        <div class="role">Lead Asist. S</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="segment">
+                <div class="seg-head">
+                  <div class="card manager">
+                    <div class="avatar-wrap">
+                      <div class="badges"><div class="badge">M</div><div class="badge">L</div></div>
+                      <img class="avph2" src="fotos del equipo/valentina-salazar.png" alt="Valentina Salazar">
+                    </div>
+                    <div class="name">Valentina Salazar</div>
+                    <div class="role">Manager Admin · Segmento M/L</div>
+                  </div>
+                </div>
+                <div class="seg-body">
+                  <div class="group">
+                    <div class="group-title">Remuneraciones M/L</div>
+                    <div class="people">
+                      <div class="card">
+                        <div class="avatar-wrap">
+                          <div class="badges"><div class="badge">M</div></div>
+                          <img class="avph2" src="fotos del equipo/yris-rodriguez.png" alt="Yris Rodríguez">
+                        </div>
+                        <div class="name">Yris Rodríguez</div>
+                        <div class="role">Lead Remu M</div>
+                      </div>
+                      <div class="card">
+                        <div class="avatar-wrap">
+                          <div class="badges"><div class="badge">L</div></div>
+                          <img class="avph2" src="fotos del equipo/camila-ortega.png" alt="Camila Ortega">
+                        </div>
+                        <div class="name">Camila Ortega</div>
+                        <div class="role">Lead Remu L</div>
+                      </div>
+                      <div class="card vacante">
+                        <div class="avatar-wrap">
+                          <div class="badges"><div class="badge" style="background:#fff;color:var(--slate);border:1.5px dashed var(--slate)">L</div></div>
+                          <div class="avph2">+</div>
+                        </div>
+                        <div class="name">Vacante</div>
+                        <div class="role">Lead Remu L</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="group">
+                    <div class="group-title">Asistencia M/L</div>
+                    <div class="people">
+                      <div class="card">
+                        <div class="avatar-wrap">
+                          <div class="badges"><div class="badge">M</div><div class="badge">L</div></div>
+                          <img class="avph2" src="fotos del equipo/camila-olavarria.png" alt="Camila Olavarría">
+                        </div>
+                        <div class="name">Camila Olavarría</div>
+                        <div class="role">Lead Asist. M/L</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="group">
+                    <div class="group-title">Factory</div>
+                    <div class="people">
+                      <div class="card">
+                        <div class="avatar-wrap">
+                          <img class="avph2" src="fotos del equipo/felipe-tovar.png" alt="Felipe Tovar">
+                        </div>
+                        <div class="name">Felipe Tovar</div>
+                        <div class="role">Lead Factory</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="group">
+                    <div class="group-title">PMO</div>
+                    <div class="people">
+                      <div class="card">
+                        <div class="avatar-wrap">
+                          <img class="avph2" src="fotos del equipo/daniela-gajardo.png" alt="Daniela Gajardo">
+                        </div>
+                        <div class="name">Daniela Gajardo</div>
+                        <div class="role">Líder PMO</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="groups" style="gap:1.4vw">
+                <div class="group">
+                  <div class="group-title">Finanzas</div>
+                  <div class="people">
+                    <div class="card">
+                      <div class="avatar-wrap">
+                        <div class="badges"><div class="badge">S</div><div class="badge">M</div><div class="badge">L</div></div>
+                        <img class="avph2" src="fotos del equipo/carol-munoz.png" alt="Carol Muñoz">
+                      </div>
+                      <div class="name">Carol Muñoz</div>
+                      <div class="role">Lead Finanzas</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="group">
+                  <div class="group-title">BizOps</div>
+                  <div class="people">
+                    <div class="card">
+                      <div class="avatar-wrap">
+                        <img class="avph2" src="fotos del equipo/florencia-godoy.png" alt="Florencia Godoy">
+                      </div>
+                      <div class="name">Florencia Godoy</div>
+                      <div class="role">BizOps</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-title">Pilar Desarrollo Organizacional</div>
+            <div class="groups">
+              <div class="group">
+                <div class="group-title">Talento y Cultura</div>
+                <div class="people">
+                  <div class="card">
+                    <div class="avatar-wrap">
+                      <div class="badges"><div class="badge">S</div></div>
+                      <img class="avph2" src="fotos del equipo/leomary-viloria.png" alt="Leomary Viloria">
+                    </div>
+                    <div class="name">Leomary Viloria</div>
+                    <div class="role">Lead TyC S</div>
+                  </div>
+                  <div class="card">
+                    <div class="avatar-wrap">
+                      <div class="badges"><div class="badge">M</div><div class="badge">L</div></div>
+                      <img class="avph2" src="fotos del equipo/felipe-jimenez.png" alt="Felipe Jiménez">
+                    </div>
+                    <div class="name">Felipe Jiménez</div>
+                    <div class="role">Lead TyC M/L</div>
+                  </div>
+                </div>
+              </div>
+              <div class="group">
+                <div class="group-title">Capacitaciones y Beneficios</div>
+                <div class="people">
+                  <div class="card">
+                    <div class="avatar-wrap">
+                      <div class="badges"><div class="badge">S</div><div class="badge">M</div><div class="badge">L</div></div>
+                      <img class="avph2" src="fotos del equipo/marilo-rodriguez.png" alt="Mariló Rodríguez">
+                    </div>
+                    <div class="name">Mariló Rodríguez</div>
+                    <div class="role">Lead Capa. y Benef.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="foot">
+      <span>Customer Onboarding Chile · Actualizado por Vicente Illanes · 24-nov-2026</span>
+      <img src="logos/buk_positive.png" alt="buk">
+    </div>
+  </section>
+
+  <!-- SLIDE 5: PROCESO -->
+  <section class="slide" id="s5">
+    <div class="deco"><div class="rhombus r1"></div><div class="rhombus r2"></div></div>
+    <span class="kicker rv"><span class="dot"></span>3 · Nuestro proceso</span>
+    <h2 class="rv">¿Cómo trabajamos?</h2>
+    <div class="rule"></div>
+    <p class="sub rv" style="max-width:60vw;margin-bottom:3vh">
+      Un equipo especializado de Customer Onboarding Executives, expertos en los módulos de Buk, guía al cliente paso a paso siguiendo la carta Gantt hasta cumplir sus objetivos.
+    </p>
+    <div class="proc rv">
+      <div class="pline"></div>
+      <div class="pstep"><div class="pnum"><span>01</span></div><b>Venta</b><p>Cierre de venta del área comercial</p></div>
+      <div class="pstep"><div class="pnum"><span>02</span></div><b>Preparar Kick Off</b><p>El líder asigna el cliente a un COE, que tiene 72 horas para contactarlo</p></div>
+      <div class="pstep"><div class="pnum"><span>03</span></div><b>Implementación</b><p>Proceso de implementación con seguimiento y control constante</p></div>
+      <div class="pstep"><div class="pnum"><span>04</span></div><b>Cierre</b><p>Cierre del proyecto y traspaso a SAC</p></div>
+    </div>
+    <div class="foot">
+      <span>Customer Onboarding Chile · Actualizado por Vicente Illanes · 24-nov-2026</span>
+      <img src="logos/buk_positive.png" alt="buk">
+    </div>
+  </section>
+
+  <!-- SLIDE 6: NUESTRO IMPACTO -->
+  <section class="slide" id="s6">
+    <div class="deco"><div class="rhombus r1"></div><div class="rhombus r2"></div></div>
+    <span class="kicker rv"><span class="dot"></span>4 · Nuestro impacto</span>
+    <h2 class="rv">Cómo impactamos en la estrategia de Buk</h2>
+    <div class="rule"></div>
+    <div class="grow">
+      <div class="okrbox rv">
+        <div class="qm">"</div>
+        <p>Garantizar la eficiencia de las implementaciones, la excelencia en la experiencia del cliente —generando valor en cada etapa del proceso— y promover el uso continuo de los módulos.</p>
+      </div>
+      <div class="okr2 rv" style="max-width:64vw">
+        <div class="okrc">
+          <div class="okrico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12l5 5L20 6"></path>
+            </svg>
+          </div>
+          <b>Garantizar implementaciones eficientes y de calidad</b>
+        </div>
+        <div class="okrc">
+          <div class="okrico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12l5 5L20 6"></path>
+            </svg>
+          </div>
+          <b>Aportar al uso continuo de los módulos, minimizando el abandono de implementaciones</b>
+        </div>
+      </div>
+    </div>
+    <div class="foot">
+      <span>Customer Onboarding Chile · Actualizado por Vicente Illanes · 24-nov-2026</span>
+      <img src="logos/buk_positive.png" alt="buk">
+    </div>
+  </section>
+
+  <!-- SLIDE 7: KEY RESULTS 2026 -->
+  <section class="slide" id="s7">
+    <div class="deco"><div class="rhombus r1"></div><div class="rhombus r2"></div></div>
+    <span class="kicker rv"><span class="dot"></span>Key Results 2026</span>
+    <h2 class="rv">Lo que medimos este año</h2>
+    <div class="rule"></div>
+    <div class="krgrid rv">
+      <div class="krc" style="--c:#0059FF">
+        <span class="kn">KR1 · Cierre a tiempo</span>
+        <div class="stat">90<small>%</small></div>
+        <p>Meta de proyectos cerrados a tiempo (hoy 77,2%), evitando que ingresen en estado de atraso.</p>
+      </div>
+      <div class="krc" style="--c:#04047F">
+        <span class="kn">KR2 · Traspaso a KO</span>
+        <div class="stat">8<small>días hábiles máx.</small></div>
+        <p>Tiempo promedio de traspaso comercial del proyecto hasta el Kick Off.</p>
+      </div>
+      <div class="krc" style="--c:#BB51B7">
+        <span class="kn">KR3 · Satisfacción</span>
+        <div class="stat">1,5<small>%</small></div>
+        <p>Meta de clientes no conformes o neutrales del proceso de onboarding (hoy 4,5%).</p>
+      </div>
+      <div class="krc" style="--c:#04047F">
+        <span class="kn">KR4 · Churn / downselling</span>
+        <div class="stat">1<small>%</small></div>
+        <p>Meta de churn o downselling durante el onboarding, bajando desde 2,56% (2025).</p>
+      </div>
+      <div class="krc" style="--c:#0059FF">
+        <span class="kn">KR5 · Respuesta</span>
+        <div class="stat">1<small>%</small></div>
+        <p>Meta de clientes sin respuesta durante el proceso, bajando desde 2,62% (2025).</p>
+      </div>
+      <div class="krc" style="--c:#BB51B7">
+        <span class="kn">KR6 · Adopción</span>
+        <div class="stat">40<small>%</small></div>
+        <p>Lanzamientos efectivos en Desarrollo Organizacional y Beneficios (hoy 9,4%).</p>
+      </div>
+    </div>
+    <div class="foot">
+      <span>Customer Onboarding Chile · Actualizado por Vicente Illanes · 24-nov-2026</span>
+      <img src="logos/buk_positive.png" alt="buk">
+    </div>
+  </section>
+
+  <!-- SLIDE 8: ÁREAS RELACIONADAS -->
+  <section class="slide" id="s8">
+    <div class="deco"><div class="rhombus r1"></div></div>
+    <span class="kicker rv"><span class="dot"></span>5 · Trabajo conjunto</span>
+    <h2 class="rv">¿Con qué áreas nos relacionamos?</h2>
+    <div class="rule"></div>
+    <div class="relarea rv">
+      <svg class="relsvg" viewBox="0 0 1000 560" preserveAspectRatio="none">
+        <g fill="none" stroke="#0059FF" stroke-width="2" opacity=".35">
+          <path d="M215,55 C400,55 380,270 500,280"></path>
+          <path d="M215,145 C380,145 400,260 500,280"></path>
+          <path d="M215,235 C380,235 420,255 500,280"></path>
+          <path d="M215,325 C380,325 420,300 500,280"></path>
+          <path d="M215,415 C380,415 420,310 500,280"></path>
+          <path d="M785,90 C620,90 620,240 500,280"></path>
+          <path d="M785,280 C640,280 560,280 500,280"></path>
+          <path d="M785,470 C620,470 620,320 500,280"></path>
+        </g>
+      </svg>
+      <div class="relnode" style="left:0;top:4%"><i></i>Comercial</div>
+      <div class="relnode" style="left:0;top:22%"><i></i>SAC</div>
+      <div class="relnode" style="left:0;top:39%"><i></i>Fidelización</div>
+      <div class="relnode" style="left:0;top:56%"><i></i>Upselling</div>
+      <div class="relnode" style="left:0;top:73%"><i></i>Producto</div>
+      <div class="relnode" style="right:0;top:12%"><i style="background:var(--light-blue)"></i>Integraciones</div>
+      <div class="relnode" style="right:0;top:48%"><i style="background:var(--light-blue)"></i>Seguridad</div>
+      <div class="relnode" style="right:0;top:83%"><i style="background:var(--light-blue)"></i>Hardware</div>
+      <div class="relcenter">
+        <b>Equipo Customer Onboarding</b>
+        <span>Trabajamos con muchas áreas de Buk para garantizar una gran experiencia al cliente</span>
+      </div>
+    </div>
+    <div class="foot">
+      <span>Customer Onboarding Chile · Actualizado por Vicente Illanes · 24-nov-2026</span>
+      <img src="logos/buk_positive.png" alt="buk">
+    </div>
+  </section>
+
+  <!-- SLIDE 9: CLIENTES -->
+  <section class="slide" id="s9">
+    <div class="deco"><div class="rhombus r1"></div></div>
+    <span class="kicker rv"><span class="dot"></span>Confianza</span>
+    <h2 class="rv">+10.000 clientes <span style="color:var(--buk-blue)">felices</span> ;)</h2>
+    <div class="rule"></div>
+    <div class="imgwrap rv">
+      <img class="imgfull" src="muro clientes/muro-clientes.png" alt="Logos de clientes Buk por industria">
+    </div>
+    <div class="foot">
+      <span>Customer Onboarding Chile · Actualizado por Vicente Illanes · 24-nov-2026</span>
+      <img src="logos/buk_positive.png" alt="buk">
+    </div>
+  </section>
+
+  <!-- SLIDE 10: CIERRE -->
+  <section class="slide night" id="s10">
+    <div class="deco">
+      <div class="rhombus r1" style="width:18vw;height:18vw;right:6vw;top:6vh"></div>
+      <div class="rhombus r2" style="width:14vw;height:14vw;right:18vw;top:28vh"></div>
+      <div class="rhombus r3" style="width:12vw;height:12vw;right:8vw;bottom:6vh"></div>
+    </div>
+    <div class="grow" style="align-items:center;text-align:center;z-index:2">
+      <span class="kicker rv" style="margin-bottom:1.5vh"><span class="dot"></span>Customer Onboarding Chile</span>
+      <p class="rv" style="font-family:'Urbanist',sans-serif;font-size:clamp(28px,3.8vw,52px);font-weight:800;letter-spacing:-.025em;line-height:1.15">
+        Every story <span style="color:var(--light-blue)">builds culture</span>
+      </p>
+      <img class="rv" src="logos/buk_white_new.png" alt="buk" style="height:5.2vh;margin-top:3.5vh">
+    </div>
+  </section>
+
+</div>
+
+<!-- CONTROLES -->
+<div class="nav" id="nav"></div>
+<div class="arrows">
+  <button id="prev" title="Anterior (←)">‹</button>
+  <button id="next" title="Siguiente (→ / Espacio)">›</button>
+</div>
+<div class="counter" id="counter">1 / 10</div>
+
+<script>
+  (function() {
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const total = slides.length;
+    const nav = document.getElementById('nav');
+    const counter = document.getElementById('counter');
+    const prevBtn = document.getElementById('prev');
+    const nextBtn = document.getElementById('next');
+    const orgBoard = document.getElementById('orgboard');
+
+    let current = 0;
+
+    // Crear dots en el menú inferior
+    slides.forEach((_, idx) => {
+      const btn = document.createElement('button');
+      btn.title = `Diapositiva ${idx + 1}`;
+      btn.addEventListener('click', () => goTo(idx));
+      nav.appendChild(btn);
+    });
+    const dots = Array.from(nav.children);
+
+    function updateNavTheme(slideEl) {
+      const isDark = slideEl.classList.contains('dark') || slideEl.classList.contains('night');
+      if (isDark) {
+        nav.classList.add('is-dark');
+        counter.style.color = 'rgba(255, 255, 255, 0.75)';
+      } else {
+        nav.classList.remove('is-dark');
+        counter.style.color = 'var(--slate)';
+      }
+    }
+
+    function fitOrgBoard() {
+      if (!orgBoard) return;
+      const container = orgBoard.parentElement;
+      if (!container) return;
+      orgBoard.style.transform = 'none';
+      const availableWidth = container.clientWidth;
+      const availableHeight = container.clientHeight;
+      const boardWidth = orgBoard.scrollWidth;
+      const boardHeight = orgBoard.scrollHeight;
+
+      if (boardWidth > availableWidth || boardHeight > availableHeight) {
+        const scaleW = availableWidth / boardWidth;
+        const scaleH = availableHeight / boardHeight;
+        const scale = Math.min(scaleW, scaleH, 1) * 0.98;
+        orgBoard.style.transform = `scale(${scale})`;
+      } else {
+        orgBoard.style.transform = 'scale(1)';
+      }
+    }
+
+    function goTo(idx) {
+      if (idx < 0) idx = 0;
+      if (idx >= total) idx = total - 1;
+
+      slides.forEach((s, i) => {
+        if (i === idx) {
+          s.classList.add('active');
+        } else {
+          s.classList.remove('active');
+        }
+      });
+
+      dots.forEach((d, i) => {
+        if (i === idx) {
+          d.classList.add('on');
+        } else {
+          d.classList.remove('on');
+        }
+      });
+
+      counter.textContent = `${idx + 1} / ${total}`;
+      updateNavTheme(slides[idx]);
+      current = idx;
+
+      // Actualizar hash de la URL
+      if (window.location.hash !== `#s${idx + 1}`) {
+        history.replaceState(null, '', `#s${idx + 1}`);
+      }
+
+      if (idx === 3) {
+        setTimeout(fitOrgBoard, 50);
+      }
+    }
+
+    // Navegación por teclado
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        goTo(current + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        goTo(current - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goTo(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goTo(total - 1);
+      } else if (e.key.toLowerCase() === 'f') {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    });
+
+    prevBtn.addEventListener('click', () => goTo(current - 1));
+    nextBtn.addEventListener('click', () => goTo(current + 1));
+
+    // Soporte táctil (swipe)
+    let touchStartX = 0;
+    let touchEndX = 0;
+    window.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    window.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 40) {
+        if (diff > 0) goTo(current + 1);
+        else goTo(current - 1);
+      }
+    }, { passive: true });
+
+    // Ajuste de escala al redimensionar
+    window.addEventListener('resize', () => {
+      if (current === 3) fitOrgBoard();
+    });
+
+    // Cargar diapositiva según hash inicial (#s1 ... #s10)
+    function readHash() {
+      const match = window.location.hash.match(/^#s(\d+)$/);
+      if (match) {
+        const slideNum = parseInt(match[1], 10) - 1;
+        if (slideNum >= 0 && slideNum < total) {
+          return slideNum;
+        }
+      }
+      return 0;
+    }
+
+    goTo(readHash());
+
+    window.addEventListener('hashchange', () => {
+      goTo(readHash());
+    });
+  })();
+</script>
+
+</body>
+</html>
